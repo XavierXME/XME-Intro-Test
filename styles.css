@@ -985,3 +985,19 @@ body.menu-open{overflow:hidden}
    transition:none!important;
  }
 }
+
+
+/* V29 — XO abaissé sur ordinateur.
+   Même correction pendant la vidéo et sur l'image de fin ; l'ombre de
+   contact appartient au même conteneur et se déplace avec les chaussures.
+   Aucun changement du texte, des bulles, du header ni du mode mobile. */
+.intro[data-layout="desktop"] .xo-stage{
+ bottom:calc(13% - clamp(20px,2.8svh,36px));
+}
+/* Sur les fenêtres PC basses, conserver une marge sous les bulles plus
+   hautes de la V27, sans rapprocher les semelles du bord de l'écran. */
+@media(max-height:620px){
+ .intro[data-layout="desktop"] .scene{
+   --stage-w:min(43vw,61vh,600px);
+ }
+}
