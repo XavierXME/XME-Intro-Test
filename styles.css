@@ -812,3 +812,176 @@ body.menu-open{overflow:hidden}
    transition:none!important;
  }
 }
+
+
+/* V27 — intitulés en capitales, seuil d'effectif et descriptifs des deux univers.
+   On conserve le décor, les pictogrammes, les positions de XO et les transitions V26. */
+.choice .choice-heading{
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ gap:3px;
+ width:100%;
+ min-width:0;
+}
+.choice .choice-heading strong{
+ font-size:clamp(19px,1.72vw,25px);
+ line-height:1.13;
+}
+.choice .choice-size{
+ display:block;
+ font-size:clamp(12px,1.05vw,15px);
+ font-weight:400;
+ line-height:1.12;
+ text-align:center;
+ text-shadow:0 1px 3px rgba(20,25,30,.31);
+}
+.choice .choice-copy small{
+ overflow-wrap:break-word;
+}
+@media(min-width:701px) and (max-height:600px){
+ .intro[data-layout="desktop"] .choice strong{font-size:clamp(17px,1.9vw,22px)}
+ .intro[data-layout="desktop"] .choice small{font-size:clamp(13px,1.45vw,16px);line-height:1.21}
+}
+@media(orientation:portrait){
+ .intro[data-layout="mobile"] .choice .choice-heading strong{
+   font-size:clamp(15px,4.2vw,23px);
+   line-height:1.12;
+ }
+ .intro[data-layout="mobile"] .choice-size{
+   font-size:clamp(11.5px,3.15vw,14px);
+ }
+ .intro[data-layout="mobile"] .choice .choice-copy{gap:6px}
+ .intro[data-layout="mobile"] .choice .choice-copy small{
+   font-size:clamp(12.5px,3.35vw,16.5px);
+   line-height:1.21;
+ }
+}
+/* Écrans très étroits ou bas : les cartes grandissent si nécessaire plutôt
+   que de tronquer les descriptions ou de réduire excessivement le texte. */
+@media(orientation:portrait) and (max-width:360px){
+ .intro[data-layout="mobile"] .choice .choice-heading strong{font-size:15px}
+ .intro[data-layout="mobile"] .choice .choice-copy small{font-size:12px}
+ .intro[data-layout="mobile"] .choice .choice-copy{gap:5px}
+}
+@media(orientation:landscape){
+ .intro[data-layout="mobile"] .choice .choice-heading strong{
+   font-size:clamp(15px,2.4vw,20px);
+ }
+ .intro[data-layout="mobile"] .choice-size{font-size:12px}
+ .intro[data-layout="mobile"] .choice .choice-heading{gap:2px}
+ .intro[data-layout="mobile"] .choice .choice-copy small{
+   font-size:clamp(12px,1.85vw,15px);
+   line-height:1.2;
+ }
+ .intro[data-layout="mobile"] .choice .choice-copy{gap:4px}
+}
+@media(orientation:landscape) and (max-height:350px){
+ .intro[data-layout="mobile"] .choices{gap:clamp(8px,2.8svh,12px)}
+ .intro[data-layout="mobile"] .choice{padding-block:7px}
+}
+
+
+/* V28 — entrée optique, fondu de la signature, puis apparition du header.
+   Les durées de sortie sont également définies dans intro.js. */
+.intro{--brand-exit:1650ms}
+.intro[data-layout="mobile"]{--brand-exit:1600ms}
+@keyframes logoIn{
+ from{filter:blur(16px);opacity:0;transform:scale(1.36)}
+ to{filter:blur(0);opacity:1;transform:scale(1)}
+}
+.intro .brand-intro img{
+ transform-origin:center;
+ transform:scale(1.36);
+ animation:none;
+}
+.intro .brand-intro .tagline{animation:none}
+.intro.brand-live .brand-intro img{
+ animation:logoIn 1.7s cubic-bezier(.16,.76,.32,1) forwards;
+}
+.intro.brand-live .brand-intro .tagline{
+ animation:taglineIn .9s ease-out 1.65s both;
+}
+.intro .brand-intro,
+.intro[data-layout="mobile"] .brand-intro{
+ opacity:1;
+ filter:blur(0);
+ visibility:visible;
+ transition:transform var(--brand-exit) cubic-bezier(.45,0,.2,1),
+            opacity var(--brand-exit) ease-in,
+            filter var(--brand-exit) ease-in,
+            visibility 0s var(--brand-exit);
+ will-change:transform,opacity,filter;
+}
+.intro.docked .brand-intro,
+.intro[data-layout="mobile"].docked .brand-intro{
+ opacity:0;
+ filter:blur(14px);
+ visibility:hidden;
+ pointer-events:none;
+}
+/* Fin de l'introduction : la signature est déjà invisible. Le bouton
+   Passer, les erreurs et les rotations peuvent aussi basculer instantanément. */
+.intro.finished .brand-intro,
+.intro[data-layout="mobile"].finished .brand-intro{
+ opacity:0;
+ filter:blur(14px);
+ visibility:hidden;
+ transition:none;
+}
+.intro .top{
+ filter:blur(9px);
+ transition:opacity 1s ease-in-out,
+            transform 1s cubic-bezier(.22,1,.36,1),
+            filter 1s ease-out,
+            visibility 0s 1s;
+}
+.intro.finished .top{
+ filter:blur(0);
+ transition-delay:0s;
+}
+/* En mobile, l'intégralité de la composition finale arrive ensemble. */
+.intro[data-layout="mobile"] .choices{
+ transition:opacity 1s ease-in-out,
+            transform 1s cubic-bezier(.22,1,.36,1),
+            visibility 0s 1s;
+}
+.intro[data-layout="mobile"].ready .choices{transition-delay:0s}
+.intro[data-layout="mobile"] .mobile-xo{
+ transition:opacity 1s ease-in-out,transform 1s cubic-bezier(.22,1,.36,1);
+}
+.intro[data-layout="mobile"].finished .universe-prompt{
+ transition:opacity 1s ease-in-out,transform 1s ease-out,visibility 0s;
+}
+/* Un seul rang de grille de hauteur intrinsèque, centré verticalement.
+   L'ancrage des semelles de XO suit le bas réel du second bloc :
+   aucune coordonnée en pixels liée à un modèle de téléphone. */
+@media(orientation:portrait){
+ .intro[data-layout="mobile"] .scene{
+   --portrait-cards-bottom:clamp(22px,5svh,45px);
+   grid-template-rows:auto;
+   align-content:center;
+ }
+ .intro[data-layout="mobile"] .choices{
+   padding-bottom:var(--portrait-cards-bottom);
+ }
+ .intro[data-layout="mobile"] .mobile-xo{
+   align-self:end;
+   margin:0 0 var(--portrait-cards-bottom);
+ }
+}
+@media(orientation:portrait) and (max-width:360px){
+ .intro[data-layout="mobile"] .scene{--portrait-cards-bottom:18px}
+}
+@media(orientation:portrait) and (max-height:550px){
+ .intro[data-layout="mobile"] .scene{--portrait-cards-bottom:8px}
+}
+@media(prefers-reduced-motion:reduce){
+ .intro .brand-intro img{animation:none!important;opacity:1;filter:none;transform:none}
+ .intro .brand-intro,.intro .top,
+ .intro[data-layout="mobile"] .choices,
+ .intro[data-layout="mobile"] .mobile-xo,
+ .intro[data-layout="mobile"] .universe-prompt{
+   transition:none!important;
+ }
+}

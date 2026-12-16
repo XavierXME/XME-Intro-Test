@@ -22,33 +22,67 @@
  const compact=matchMedia('(orientation: portrait), (max-width: 820px), (max-height: 439px)');
  let mobile=compact.matches;
  root.dataset.layout=mobile?'mobile':'desktop';
- let dockTimer=null;
+ let dockTimer=null, revealTimer=null, dockStarted=null, logoWait=null, brandStarted=false;
  // Un appareil mobile ne décode pas la vidéo. Le PNG/WebP de fin est déjà embarqué.
  if(!mobile){video.preload='auto';video.src=video.dataset.src;}
 
- // Times are in actual XO media seconds, not time since page load.
- const timing={logoLead:1650, promise:3.75, dock:5.25, choices:6.60};
+ // Séquence V28 — la disparition du logo précède toujours le header.
+ // Les seuils de la vidéo sont exprimés en secondes média.
+ // Les durées de sortie correspondent aux transitions CSS de la signature.
+ const timing={
+  logoLead:1650, promise:3.75, dock:5.25, choices:6.98,
+  sloganFull:2550, mobileHold:2000,
+  desktopExit:1650, mobileExit:1600, separation:80
+ };
  let complete=false, startup=null, lastProgress=performance.now(), previous=-1, watch=null;
+ function exitDuration(){return mobile?timing.mobileExit:timing.desktopExit;}
+ function startDock(){
+  if(complete||dockStarted!==null)return;
+  dockStarted=performance.now();
+  root.classList.add('docked');
+ }
+ function exitRemaining(){
+  return dockStarted===null?exitDuration()+timing.separation:
+    Math.max(0,exitDuration()+timing.separation-(performance.now()-dockStarted));
+ }
  function sync(t) {
   if(complete||mobile)return;
   syncShadow(t);
   if(t>=timing.promise)root.classList.add('promise-on');
-  if(t>=timing.dock)root.classList.add('docked');
-  if(t>=timing.choices){root.classList.add('ready');choices.inert=false;}
+  if(t>=timing.dock)startDock();
+  // L'apparition des cartes sur desktop reste guidée par la vidéo.
+  // Une avance/une reprise de lecture ne doit pas recouvrir le logo.
+  if(t>=timing.choices&&dockStarted!==null&&exitRemaining()===0){
+   root.classList.add('ready');choices.inert=false;
+  }
  }
  function finish(){
   if(complete)return;
-  complete=true;clearTimeout(startup);clearTimeout(dockTimer);clearInterval(watch);
+  complete=true;clearTimeout(startup);clearTimeout(dockTimer);clearTimeout(revealTimer);clearTimeout(logoWait);clearInterval(watch);
   video.pause();video.hidden=true;still.hidden=false;syncShadow((shadowTrack.length-1)/24);
   root.classList.add('xo-on','promise-on','docked','ready','finished');
   skip.hidden=true;choices.inert=false;header.inert=false;header.removeAttribute('aria-hidden');
+ }
+ function revealAfterDock(){
+  if(complete||revealTimer!==null)return;
+  startDock();
+  const remaining=exitRemaining();
+  if(remaining===0){finish();return;}
+  revealTimer=setTimeout(()=>{revealTimer=null;revealAfterDock();},Math.ceil(remaining));
+ }
+ function endDesktop(){
+  if(mobile||complete)return;
+  clearInterval(watch);
+  // Même si la vidéo se termine après un saut dans le temps, attendre
+  // la fin du fondu du logo plutôt que superposer les deux signatures.
+  revealAfterDock();
  }
  function monitor(){
   if(complete)return;
   const t=video.currentTime;
   sync(t);
   if(t!==previous){lastProgress=performance.now();previous=t;}
-  if(video.ended){finish();return;}
+  if(video.ended){endDesktop();return;}
   if(performance.now()-lastProgress>10000){finish();return;}
  }
  function begin(){
@@ -59,20 +93,38 @@
   video.play().catch(finish);
   watch=setInterval(monitor,35);
   if(typeof video.requestVideoFrameCallback==='function'){
-   const frame=(_now,meta)=>{if(complete)return;sync(meta.mediaTime);video.requestVideoFrameCallback(frame);};
+   const frame=(_now,meta)=>{if(complete||video.ended)return;sync(meta.mediaTime);video.requestVideoFrameCallback(frame);};
    video.requestVideoFrameCallback(frame);
   }
  }
  video.addEventListener('timeupdate',()=>sync(video.currentTime));
- video.addEventListener('ended',()=>{if(!mobile)finish();});
+ video.addEventListener('ended',endDesktop);
  video.addEventListener('error',()=>{if(!mobile)finish();});
  skip.addEventListener('click',finish);
+ function startBrand(){
+  if(complete||brandStarted)return;
+  brandStarted=true;clearTimeout(logoWait);
+  root.classList.add('brand-live');
+  if(mobile){
+   // 0–1,7 s : logo ; 1,65–2,55 s : slogan ;
+   // 2,55–4,55 s : signature nette et immobile ;
+   // 4,55–6,15 s : remontée et fondu, puis arrivée du header et des cartes.
+   dockTimer=setTimeout(revealAfterDock,timing.sloganFull+timing.mobileHold);
+  }else startup=setTimeout(begin,timing.logoLead);
+ }
  if(reduced.matches)finish();
- else if(mobile){
-  // Logo 0–1,7 s ; slogan 1,65–2,55 s ; remontée puis header et univers.
-  dockTimer=setTimeout(()=>{if(!complete)root.classList.add('docked');},2800);
-  startup=setTimeout(finish,3850);
- }else startup=setTimeout(begin,timing.logoLead);
+ else{
+  // Ne pas consommer l'animation d'entrée pendant le chargement du PNG.
+  const logo=document.querySelector('.brand-intro img');
+  if(!logo||logo.complete)startBrand();
+  else{
+   logo.addEventListener('load',startBrand,{once:true});
+   logo.addEventListener('error',startBrand,{once:true});
+   // Ne jamais bloquer l'accès à la page si la ressource ne répond pas.
+   logoWait=setTimeout(startBrand,4000);
+   if(logo.complete)startBrand();
+  }
+ }
  // Une rotation ou un redimensionnement pendant l'intro bascule vers la
  // composition finale appropriée. Jamais de redémarrage de l'introduction.
  compact.addEventListener('change',()=>{
