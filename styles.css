@@ -1028,3 +1028,60 @@ body.menu-open{overflow:hidden}
    0 0 10px rgba(255,255,255,.90),
    0 0 18px rgba(255,255,255,.55);
 }
+
+
+/* V32 — retour des visiteurs habitués : mise au point de la vue finale,
+   sans redémarrage du logo ni téléchargement de l'animation de XO. */
+@keyframes xmeFinalFocus{
+ from{opacity:0;filter:blur(12px)}
+ to{opacity:1;filter:blur(0)}
+}
+.intro.quick-entry.finished .scene,
+.intro.quick-entry.finished .top{
+ animation:xmeFinalFocus 1s ease-out both;
+}
+.intro.quick-entry.finished .top,
+.intro.quick-entry.finished .choices,
+.intro.quick-entry.finished .mobile-xo,
+.intro.quick-entry.finished .universe-prompt{
+ transition:none;
+}
+.intro.quick-entry.finished .choice::after{animation:none}
+.intro.quick-entry.finished .promise{visibility:hidden;opacity:0;transition:none}
+.intro.quick-entry.finished .brand-intro{visibility:hidden;opacity:0;transition:none}
+
+/* Lien discret, indépendant des cartes et du header.
+   Zone de clic de 44px sur écran tactile, texte anthracite sans aplat. */
+.replay-intro{
+ position:absolute;
+ right:max(clamp(16px,3vw,48px),env(safe-area-inset-right,0px));
+ bottom:calc(3px + env(safe-area-inset-bottom,0px));
+ z-index:25;
+ min-height:44px;
+ border:0;
+ background:transparent;
+ color:#303841;
+ font:600 clamp(12px,1.08vw,15px)/1.2 Calibri,Carlito,Arial,sans-serif;
+ padding:8px 10px;
+ cursor:pointer;
+ transition:text-shadow .2s ease;
+}
+.replay-intro:hover,.replay-intro:focus-visible,
+.replay-intro:active,.replay-intro.replay-pressed{
+ text-shadow:0 0 2px #fff,0 0 5px #fff,0 0 10px #fff,0 0 16px #ffffffd0;
+}
+.replay-intro:focus-visible{outline-offset:1px;border-radius:5px}
+.intro.quick-entry.finished .replay-intro{animation:xmeFinalFocus 1s ease-out both}
+@media(hover:none){
+ .replay-intro{font-size:13px;font-weight:600;right:max(8px,env(safe-area-inset-right,0px))}
+}
+/* Réserver l'espace du petit lien en mobile, sans recouvrir les cartes.
+   Les semelles de XO restent alignées sur la dernière bulle. */
+.intro[data-layout="mobile"].finished .scene{
+ padding-bottom:calc(44px + var(--safe-bottom));
+}
+@media(prefers-reduced-motion:reduce){
+ .intro.quick-entry.finished .scene,.intro.quick-entry.finished .top,
+ .intro.quick-entry.finished .replay-intro{animation:none!important}
+ .replay-intro{transition:none!important}
+}
