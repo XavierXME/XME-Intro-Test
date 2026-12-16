@@ -1017,3 +1017,14 @@ body.menu-open{overflow:hidden}
  pointer-events:none;
 }
 .xo-stage canvas[hidden]{display:none!important}
+
+
+/* V31 — halo blanc de la promesse, sans modifier la typographie,
+   la couleur, le positionnement ni la chronologie de l'animation. */
+.promise{
+ text-shadow:
+   0 0 2px #fff,
+   0 0 5px rgba(255,255,255,.98),
+   0 0 10px rgba(255,255,255,.90),
+   0 0 18px rgba(255,255,255,.55);
+}
