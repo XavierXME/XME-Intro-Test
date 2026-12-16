@@ -521,3 +521,54 @@ body.menu-open{overflow:hidden}
  .intro[data-layout="mobile"] .mobile-xo{transition:none!important}
 }
 
+
+/* V23 — ajustement après test réel sur iPhone, portrait uniquement.
+   XO reste à gauche et en entier au-dessus des barres de navigation.
+   La hauteur de l'image est explicitement bornée pour empêcher le
+   dimensionnement intrinsèque du WebP de dépasser le conteneur. */
+@media (orientation:portrait){
+ .intro[data-layout="mobile"] .mobile-xo{
+   --xo-h:clamp(102px,24svh,190px);
+   display:block;
+   position:relative;
+   align-self:flex-start;
+   flex:0 0 var(--xo-h);
+   height:var(--xo-h);
+   width:calc(var(--xo-h) * 268 / 452);
+   min-height:0;
+   max-width:100%;
+   margin-top:auto;
+   margin-right:0;
+   margin-left:clamp(9px,3.5vw,35px);
+   margin-bottom:clamp(21px,6svh,48px);
+ }
+ .intro[data-layout="mobile"] .mobile-xo img{
+   position:absolute;
+   inset:0;
+   display:block;
+   width:100%;
+   height:100%;
+   max-width:100%;
+   max-height:100%;
+   object-fit:contain;
+   object-position:center bottom;
+ }
+ .intro[data-layout="mobile"] .mobile-xo-shadow{
+   width:92%;
+   height:7%;
+   bottom:-2px;
+ }
+}
+/* Encore davantage de marge pour les petites fenêtres des navigateurs mobiles. */
+@media (orientation:portrait) and (max-height:550px){
+ .intro[data-layout="mobile"] .mobile-xo{
+   --xo-h:clamp(80px,21svh,125px);
+   margin-bottom:clamp(6px,2.2svh,16px);
+ }
+}
+@media (orientation:portrait) and (min-width:650px) and (min-height:700px){
+ .intro[data-layout="mobile"] .mobile-xo{
+   --xo-h:clamp(160px,24svh,255px);
+   margin-left:clamp(22px,5vw,55px);
+ }
+}
