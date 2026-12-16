@@ -639,3 +639,176 @@ body.menu-open{overflow:hidden}
  .intro[data-layout="mobile"] .choice small{font-size:clamp(12px,1.9vw,14.5px)}
  .intro[data-layout="mobile"] .universe-prompt{font-size:clamp(19px,3vw,25px)}
 }
+
+/* V25 — composition mobile guidée par le regard de XO.
+   Portrait : personnage dans le tiers gauche, deux univers dans les 2/3 droits.
+   Paysage : la consigne au-dessus de XO, les deux univers à droite.
+   Tous les sélecteurs sont limités au mode mobile. */
+@media (orientation:portrait){
+ .intro[data-layout="mobile"] .scene{
+   display:grid;
+   grid-template-columns:minmax(0,1fr) minmax(0,2fr);
+   align-items:center;
+   column-gap:clamp(9px,2.7vw,22px);
+   row-gap:0;
+ }
+ .intro[data-layout="mobile"] .choices{
+   grid-column:2;
+   grid-row:1;
+   align-self:center;
+   justify-self:center;
+   width:100%;
+   margin:0;
+   padding-bottom:clamp(22px,5svh,45px);
+   gap:clamp(12px,2svh,20px);
+ }
+ .intro[data-layout="mobile"] .choice{
+   display:grid;
+   grid-template-columns:minmax(0,1fr);
+   grid-template-rows:auto auto;
+   align-content:center;
+   justify-items:center;
+   min-height:clamp(148px,25svh,218px);
+   gap:8px;
+   padding:clamp(12px,2svh,18px) clamp(10px,3vw,20px);
+   border-radius:24px;
+ }
+ .intro[data-layout="mobile"] .choice .choice-icon{
+   /* Icône au-dessus pour libérer toute la largeur du texte. */
+   width:clamp(42px,13vw,66px);
+   max-height:clamp(42px,13vw,66px);
+ }
+ .intro[data-layout="mobile"] .choice .choice-copy{
+   width:100%;
+   gap:7px;
+ }
+ .intro[data-layout="mobile"] .choice strong{
+   font-size:clamp(17px,4.6vw,24px);
+   line-height:1.13;
+ }
+ .intro[data-layout="mobile"] .choice small{
+   font-size:clamp(12.5px,3.4vw,16.5px);
+   line-height:1.22;
+ }
+ .intro[data-layout="mobile"] .choices .universe-prompt{
+   font-size:clamp(20px,5.5vw,34px);
+   line-height:1.13;
+   text-wrap:balance;
+   margin:0;
+ }
+ .intro[data-layout="mobile"] .mobile-xo{
+   grid-column:1;
+   grid-row:1;
+   justify-self:center;
+   align-self:end;
+   margin:0 0 clamp(21px,6svh,48px);
+   max-width:100%;
+   /* Taille et proportion V23, ancrage vers le bas de la colonne. */
+ }
+}
+/* Préserver la lisibilité et l'accès aux deux univers sur les petits portraits. */
+@media (orientation:portrait) and (max-width:360px){
+ .intro[data-layout="mobile"] .scene{column-gap:8px}
+ .intro[data-layout="mobile"] .choices{gap:10px;padding-bottom:18px}
+ .intro[data-layout="mobile"] .choice{
+   min-height:135px;padding:11px 8px;gap:6px;border-radius:20px;
+ }
+ .intro[data-layout="mobile"] .choice .choice-icon{width:38px;max-height:38px}
+ .intro[data-layout="mobile"] .choice .choice-copy{gap:5px}
+ .intro[data-layout="mobile"] .choice strong{font-size:16px}
+ .intro[data-layout="mobile"] .choice small{font-size:12px}
+ .intro[data-layout="mobile"] .choices .universe-prompt{font-size:19px}
+}
+@media (orientation:portrait) and (max-height:550px){
+ .intro[data-layout="mobile"] .choices{gap:9px;padding-bottom:8px}
+ .intro[data-layout="mobile"] .choice{min-height:128px;padding-block:9px;gap:5px}
+ .intro[data-layout="mobile"] .choice .choice-icon{width:36px;max-height:36px}
+ .intro[data-layout="mobile"] .mobile-xo{margin-bottom:clamp(6px,2.2svh,16px)}
+}
+
+/* Paysage compact : titre dans le tiers gauche, au-dessus de XO.
+   Le titre reste le même h1, sans duplication et sans modifier le JS. */
+@media (orientation:landscape){
+ .intro[data-layout="mobile"] .scene{
+   --land-left:clamp(105px,26vw,270px);
+   --land-gap:clamp(9px,2vw,21px);
+   grid-template-columns:var(--land-left) minmax(0,1fr);
+   column-gap:var(--land-gap);
+ }
+ .intro[data-layout="mobile"] .choices{
+   grid-template-columns:minmax(0,1fr);
+   gap:clamp(13px,4svh,21px);
+   overflow:visible;
+ }
+ .intro[data-layout="mobile"] .choices .universe-prompt{
+   position:absolute;
+   grid-column:auto;
+   grid-row:auto;
+   top:0;
+   right:calc(100% + var(--land-gap));
+   left:auto;
+   width:var(--land-left);
+   padding:0 6px;
+   margin:0;
+   font-size:clamp(19px,2.8vw,27px);
+   line-height:1.13;
+   text-wrap:balance;
+   text-align:center;
+ }
+ .intro[data-layout="mobile"] .mobile-xo{
+   justify-self:center;
+   margin-left:0;
+ }
+}
+@media (orientation:landscape) and (max-height:350px){
+ .intro[data-layout="mobile"] .choices .universe-prompt{
+   font-size:clamp(18px,2.7vw,24px);
+ }
+ .intro[data-layout="mobile"] .mobile-xo{
+   --xo-land-h:clamp(78px,40svh,140px);
+ }
+}
+
+/* V26 — fondu optique de la signature vers le header, sur tous les écrans.
+   La chorégraphie JavaScript, les délais, les univers et XO sont inchangés. */
+.intro .brand-intro{
+ filter:blur(0);
+ transition:transform 1.65s cubic-bezier(.45,0,.2,1),
+            opacity .45s ease,filter .95s ease-in-out;
+ will-change:transform,opacity,filter;
+}
+.intro.docked .brand-intro{
+ /* Léger flou pendant la remontée, sans rendre le slogan illisible. */
+ filter:blur(2.5px);
+}
+.intro.finished .brand-intro{
+ /* Le groupe entier — logo et slogan — disparaît en fondu flou. */
+ filter:blur(12px);
+ transition:opacity .42s ease,filter .42s ease-in,
+            visibility 0s .42s;
+}
+/* Le header glisse comme auparavant et devient net pendant son apparition. */
+.intro .top{
+ filter:blur(9px);
+ transition:opacity .45s ease,transform .55s cubic-bezier(.22,1,.36,1),
+            filter .65s ease-out,visibility 0s .65s;
+}
+.intro.finished .top{
+ filter:blur(0);
+ transition-delay:0s;
+}
+/* Conserver précisément le mouvement plus court de l'intro mobile. */
+.intro[data-layout="mobile"] .brand-intro{
+ transition:transform 1.05s cubic-bezier(.45,0,.2,1),
+            opacity .45s ease,filter .85s ease-in-out;
+}
+.intro[data-layout="mobile"].finished .brand-intro{
+ transition:opacity .32s ease,filter .32s ease-in,
+            visibility 0s .32s;
+}
+@media(prefers-reduced-motion:reduce){
+ .intro .brand-intro,.intro .top{
+   filter:none!important;
+   transition:none!important;
+ }
+}
