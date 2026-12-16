@@ -1001,3 +1001,19 @@ body.menu-open{overflow:hidden}
    --stage-w:min(43vw,61vh,600px);
  }
 }
+
+
+/* V30 — Safari/iPadOS : canevas RGBA, à la même place et aux mêmes
+   dimensions que le WebM (sur les autres navigateurs, le WebM est conservé). */
+.xo-stage canvas{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ display:block;
+ background:transparent;
+ z-index:1;
+ pointer-events:none;
+}
+.xo-stage canvas[hidden]{display:none!important}
