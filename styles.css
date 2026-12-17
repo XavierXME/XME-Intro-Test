@@ -1094,3 +1094,19 @@ body.menu-open{overflow:hidden}
 .intro[data-layout="mobile"].docked .brand-intro{
  transform:translate3d(-50%,-50%,0) scale(.18);
 }
+
+
+/* V34 — la disparition optique prime sur le mouvement.
+   Le groupe reste visible pendant une légère rétractation seulement :
+   à 1,15 s son opacité atteint zéro, le mouvement continue jusqu'à 1,6/1,65 s. */
+.intro.docked .brand-intro,
+.intro[data-layout="mobile"].docked .brand-intro{
+ transform:translate3d(-50%,-50%,0) scale(.48);
+}
+.intro.docked:not(.finished) .brand-intro,
+.intro[data-layout="mobile"].docked:not(.finished) .brand-intro{
+ transition:transform var(--brand-exit) cubic-bezier(.42,0,.8,.55),
+            opacity 1150ms ease-in-out,
+            filter 1150ms ease-out,
+            visibility 0s 1150ms;
+}

@@ -87,7 +87,7 @@
  window.XMEIntroAnalytics=analyticsApi;
  function track(event,details={}){
   const ev=Object.freeze({
-   schema:'xme.intro.v1',intro_version:33,event,
+   schema:'xme.intro.v1',intro_version:34,event,
    view_id:viewId,event_id:viewId+':'+(++eventNumber),
    at:new Date().toISOString(),
    elapsed_ms:Math.max(0,Math.round(performance.now()-analyticsStart)),
