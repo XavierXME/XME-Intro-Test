@@ -87,7 +87,7 @@
  window.XMEIntroAnalytics=analyticsApi;
  function track(event,details={}){
   const ev=Object.freeze({
-   schema:'xme.intro.v1',intro_version:32,event,
+   schema:'xme.intro.v1',intro_version:33,event,
    view_id:viewId,event_id:viewId+':'+(++eventNumber),
    at:new Date().toISOString(),
    elapsed_ms:Math.max(0,Math.round(performance.now()-analyticsStart)),
@@ -296,7 +296,7 @@
   if(mobile){
    // 0–1,7 s : logo ; 1,65–2,55 s : slogan ;
    // 2,55–4,55 s : signature nette et immobile ;
-   // 4,55–6,15 s : remontée et fondu, puis arrivée du header et des cartes.
+   // 4,55–6,15 s : rétrécissement et fondu, puis arrivée du header et des cartes.
    dockTimer=setTimeout(revealAfterDock,timing.sloganFull+timing.mobileHold);
   }else startup=setTimeout(begin,timing.logoLead);
  }

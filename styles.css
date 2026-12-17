@@ -1085,3 +1085,12 @@ body.menu-open{overflow:hidden}
  .intro.quick-entry.finished .replay-intro{animation:none!important}
  .replay-intro{transition:none!important}
 }
+
+
+/* V33 — le logo et le slogan se rétractent autour de leur propre centre
+   (aucun déplacement vers le haut). Le fondu, le flou, les temporisations
+   V32 et l'apparition du header restent strictement inchangés. */
+.intro.docked .brand-intro,
+.intro[data-layout="mobile"].docked .brand-intro{
+ transform:translate3d(-50%,-50%,0) scale(.18);
+}
